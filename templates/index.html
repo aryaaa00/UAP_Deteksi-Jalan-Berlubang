@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Road Surface Classification — Kelompok 3 Pengolahan Citra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- ░░░░░░░░░░ NAVBAR ░░░░░░░░░░ -->
+<header class="navbar" id="navbar">
+  <div class="nav-wrap">
+    <a href="#top" class="nav-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 32 32" fill="none"><rect x="4" y="18" width="24" height="4" rx="2" fill="currentColor" opacity=".9"/><rect x="4" y="12" width="18" height="4" rx="2" fill="currentColor" opacity=".6"/><rect x="4" y="6" width="12" height="4" rx="2" fill="currentColor" opacity=".35"/></svg>
+      </div>
+      <span>Road<strong>SC</strong></span>
+    </a>
+    <nav class="nav-menu" id="navMenu">
+      <a href="#pipeline" class="nav-item">Pipeline</a>
+      <a href="#analyze" class="nav-item">Analisis</a>
+      <a href="#method" class="nav-item">Metode</a>
+      <a href="#history" class="nav-item">Riwayat</a>
+    </nav>
+    <div class="nav-right">
+      <div class="model-pill">
+        <span class="pill-dot"></span>
+        <span>RF Model Aktif</span>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ░░░░░░░░░░ HERO ░░░░░░░░░░ -->
+<section class="hero" id="top">
+  <div class="hero-noise"></div>
+  <div class="hero-lines"></div>
+
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-chip">Kelompok 3</span>
+        <span class="eyebrow-chip chip-outline">UNPAK · Pengolahan Citra</span>
+      </div>
+
+      <h1 class="hero-h1">
+        Road Surface<br />
+        <span class="h1-accent">Classification</span>
+      </h1>
+      <p class="hero-lead">
+        Deteksi Kondisi Permukaan Jalan Menggunakan<br />
+        <strong>GLCM Feature Extraction</strong> &amp; <strong>Random Forest</strong>
+      </p>
+
+      <a href="#analyze" class="cta-btn">
+        Mulai Analisis
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"/></svg>
+      </a>
+    </div>
+
+    <div class="hero-right">
+      <!-- Stat cards -->
+      <div class="stat-grid">
+        <div class="stat-tile">
+          <div class="stat-fig"><span class="count-up" data-val="94.44" data-dec="1">0</span><sup>%</sup></div>
+          <div class="stat-lbl">Akurasi Model</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-fig"><span class="count-up" data-val="1000" data-dec="0">0</span></div>
+          <div class="stat-lbl">Total Dataset</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-fig"><span class="count-up" data-val="3" data-dec="0">0</span></div>
+          <div class="stat-lbl">Kelas Kondisi</div>
+        </div>
+        <div class="stat-tile stat-wide">
+          <div class="class-chips">
+            <span class="class-chip chip-good">Jalan Bagus</span>
+            <span class="class-chip chip-med">Jalan Sedang</span>
+            <span class="class-chip chip-bad">Jalan Rusak</span>
+          </div>
+          <div class="stat-lbl">Output Klasifikasi</div>
+        </div>
+      </div>
+
+      <!-- ════ ANGGOTA KELOMPOK ════ -->
+      <div class="team-box">
+        <div class="team-header">
+          <div class="team-title-wrap">
+            <span class="team-title">Kelompok 3</span>
+            <span class="team-subtitle">Ilmu Komputer · UNPAK</span>
+          </div>
+        </div>
+        <div class="team-list">
+          <div class="team-member">
+            <div class="tm-ava">01</div>
+            <div class="tm-detail">
+              <span class="tm-name">Bagas Arya Putra Sofyan</span>
+              <span class="tm-nim">065123014</span>
+            </div>
+          </div>
+          <div class="team-member">
+            <div class="tm-ava">02</div>
+            <div class="tm-detail">
+              <span class="tm-name">Muhammad Ziran</span>
+              <span class="tm-nim">065123023</span>
+            </div>
+          </div>
+          <div class="team-member">
+            <div class="tm-ava">03</div>
+            <div class="tm-detail">
+              <span class="tm-name">Zidan Nugraha</span>
+              <span class="tm-nim">065123031</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ░░░░░░░░░░ PIPELINE ░░░░░░░░░░ -->
+<section class="section" id="pipeline">
+  <div class="container">
+    <div class="sec-head">
+      <span class="sec-tag">Alur Sistem</span>
+      <h2 class="sec-h2">Pipeline Klasifikasi Jalan</h2>
+      <p class="sec-sub">Dari gambar mentah hingga prediksi kondisi dalam 5 tahap</p>
+    </div>
+
+    <div class="pipeline">
+      <div class="pipe-item" style="--d:.05s">
+        <div class="pipe-no">01</div>
+        <div class="pipe-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        </div>
+        <h3 class="pipe-title">Input Gambar Jalan</h3>
+        <p class="pipe-desc">Upload foto permukaan jalan (JPG/PNG/BMP)</p>
+      </div>
+      <div class="pipe-conn"><svg viewBox="0 0 40 12"><path d="M0 6h32M26 1l6 5-6 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+
+      <div class="pipe-item" style="--d:.12s">
+        <div class="pipe-no">02</div>
+        <div class="pipe-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16v4H4z"/><path d="M4 10h10v4H4z"/><path d="M4 16h6v4H4z"/></svg>
+        </div>
+        <h3 class="pipe-title">Preprocessing</h3>
+        <p class="pipe-desc">Grayscale + resize ke 256 × 256 piksel</p>
+      </div>
+      <div class="pipe-conn"><svg viewBox="0 0 40 12"><path d="M0 6h32M26 1l6 5-6 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+
+      <div class="pipe-item" style="--d:.19s">
+        <div class="pipe-no">03</div>
+        <div class="pipe-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>
+        </div>
+        <h3 class="pipe-title">GLCM Extraction</h3>
+        <p class="pipe-desc">Contrast · Correlation · Energy · Homogeneity</p>
+      </div>
+      <div class="pipe-conn"><svg viewBox="0 0 40 12"><path d="M0 6h32M26 1l6 5-6 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+
+      <div class="pipe-item" style="--d:.26s">
+        <div class="pipe-no">04</div>
+        <div class="pipe-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+        </div>
+        <h3 class="pipe-title">Random Forest</h3>
+        <p class="pipe-desc">Ensemble 200 decision trees melakukan voting</p>
+      </div>
+      <div class="pipe-conn"><svg viewBox="0 0 40 12"><path d="M0 6h32M26 1l6 5-6 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+
+      <div class="pipe-item pipe-last" style="--d:.33s">
+        <div class="pipe-no">05</div>
+        <div class="pipe-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <h3 class="pipe-title">Prediksi Kondisi</h3>
+        <p class="pipe-desc">Label + confidence score ditampilkan ke pengguna</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ░░░░░░░░░░ ANALYZE ░░░░░░░░░░ -->
+<section class="section section-alt" id="analyze">
+  <div class="container">
+    <div class="sec-head">
+      <span class="sec-tag">Deteksi AI</span>
+      <h2 class="sec-h2">Analisis Kondisi Jalan</h2>
+      <p class="sec-sub">Unggah gambar jalan dan dapatkan prediksi kondisi secara instan</p>
+    </div>
+
+    <div class="analyze-layout">
+
+      <!-- LEFT: Upload -->
+      <div class="upload-col">
+        <div class="upload-box" id="dropZone">
+          <!-- Idle state -->
+          <div id="uploadIdle" class="up-idle">
+            <div class="up-icon-ring">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            </div>
+            <p class="up-title">Drag &amp; drop gambar di sini</p>
+            <p class="up-hint">atau pilih file dari komputer Anda</p>
+            <label class="up-btn" for="fileInput">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+              Pilih File
+            </label>
+            <input type="file" id="fileInput" accept="image/*" hidden />
+            <span class="up-format">PNG · JPG · BMP · TIFF · WebP · Maks 16 MB</span>
+          </div>
+
+          <!-- Preview state -->
+          <div id="uploadPreview" class="up-preview" style="display:none">
+            <img id="previewImg" src="" alt="preview" />
+            <div class="preview-bar">
+              <span id="previewName" class="preview-name"></span>
+              <button id="removeFile" class="preview-del" title="Hapus">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="analyze-btn" id="analyzeBtn" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Analisis Jalan
+        </button>
+      </div>
+
+      <!-- RIGHT: Result -->
+      <div class="result-col" id="resultPanel">
+
+        <!-- Empty -->
+        <div class="res-empty" id="resEmpty">
+          <div class="res-empty-icon">
+            <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" stroke="currentColor" stroke-width="1.5"/><path d="M24 16v8M24 28v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <p>Upload gambar jalan untuk memulai deteksi</p>
+        </div>
+
+        <!-- Loading -->
+        <div class="res-loading" id="resLoading" style="display:none">
+          <div class="spinner-ring"></div>
+          <p class="spin-label">Menganalisis tekstur jalan…</p>
+          <div class="spin-steps">
+            <span id="spinStep" class="spin-step">Preprocessing image</span>
+          </div>
+        </div>
+
+        <!-- Result -->
+        <div class="res-result" id="resResult" style="display:none">
+          <div class="res-topbar">
+            <div class="res-fname">
+              <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 0h8a1 1 0 011 1v14a1 1 0 01-1 1H4a1 1 0 01-1-1V1a1 1 0 011-1zm0 1v14h8V1H4z"/></svg>
+              <span id="resFilename">—</span>
+            </div>
+            <span id="resBadge" class="res-badge">—</span>
+          </div>
+
+          <div class="res-verdict">
+            <p class="verdict-label">Kondisi Jalan</p>
+            <h2 class="verdict-value" id="verdictValue">—</h2>
+            <div class="conf-row">
+              <span class="conf-text">Confidence</span>
+              <span class="conf-pct" id="confPct">—</span>
+            </div>
+            <div class="conf-track">
+              <div class="conf-fill" id="confFill"></div>
+            </div>
+          </div>
+
+          <div class="res-proba">
+            <p class="res-section-title">Distribusi Probabilitas</p>
+            <div id="probaRows"></div>
+          </div>
+
+          <div class="res-features">
+            <p class="res-section-title">Fitur GLCM Terektraksi</p>
+            <div class="feat-grid" id="featGrid"></div>
+          </div>
+
+          <div class="res-time" id="resTime">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ░░░░░░░░░░ METHOD ░░░░░░░░░░ -->
+<section class="section" id="method">
+  <div class="container">
+    <div class="sec-head">
+      <span class="sec-tag">Metodologi</span>
+      <h2 class="sec-h2">Landasan Metode Penelitian</h2>
+      <p class="sec-sub">Teknik ilmiah yang mendasari sistem klasifikasi kondisi jalan</p>
+    </div>
+    <div class="method-grid">
+      <div class="method-card">
+        <div class="mc-num">01</div>
+        <h3 class="mc-title">Gray-Level Co-occurrence Matrix (GLCM)</h3>
+        <p class="mc-body">GLCM mendeskripsikan distribusi frekuensi pasangan intensitas piksel yang berdampingan pada jarak dan sudut tertentu. Dari matriks ini diekstrak 4 fitur Haralick yang merepresentasikan karakteristik tekstur permukaan jalan secara kuantitatif.</p>
+        <div class="mc-tags">
+          <span>Haralick 1973</span><span>4 Fitur Tekstur</span><span>4 Sudut Arah</span>
+        </div>
+      </div>
+      <div class="method-card">
+        <div class="mc-num">02</div>
+        <h3 class="mc-title">Random Forest Classifier</h3>
+        <p class="mc-body">Ensemble method yang membangun ratusan decision tree secara paralel. Setiap tree dilatih pada subset data acak (bootstrap sampling), dan prediksi akhir ditentukan oleh voting mayoritas. Tahan terhadap overfitting dan bekerja baik pada fitur yang berkorelasi.</p>
+        <div class="mc-tags">
+          <span>200 Trees</span><span>Bootstrap</span><span>Majority Voting</span>
+        </div>
+      </div>
+      <div class="method-card">
+        <div class="mc-num">03</div>
+        <h3 class="mc-title">Klasifikasi 3 Kelas</h3>
+        <p class="mc-body">Sistem mengklasifikasi permukaan jalan ke dalam tiga kategori berdasarkan pola tekstur. Jalan Bagus ditandai tekstur halus homogen. Jalan Sedang memiliki kerusakan awal. Jalan Rusak menunjukkan tekstur kasar dan tidak beraturan akibat lubang atau retakan parah.</p>
+        <div class="mc-tags">
+          <span class="tg-good">Jalan Bagus</span>
+          <span class="tg-med">Jalan Sedang</span>
+          <span class="tg-bad">Jalan Rusak</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ░░░░░░░░░░ HISTORY ░░░░░░░░░░ -->
+<section class="section section-alt" id="history">
+  <div class="container">
+    <div class="sec-head">
+      <span class="sec-tag">Log Prediksi</span>
+      <h2 class="sec-h2">Riwayat Analisis</h2>
+      <p class="sec-sub">Rekam jejak hasil deteksi selama sesi ini</p>
+    </div>
+    <div class="tbl-outer">
+      <table class="hist-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nama File</th>
+            <th>Hasil Prediksi</th>
+            <th>Confidence</th>
+            <th>Waktu</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="histTbody">
+          <tr>
+            <td colspan="6" class="tbl-empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              Belum ada riwayat
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ░░░░░░░░░░ FOOTER ░░░░░░░░░░ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-row">
+      <div class="footer-brand">
+        <div class="logo-icon">
+          <svg viewBox="0 0 32 32" fill="none"><rect x="4" y="18" width="24" height="4" rx="2" fill="currentColor" opacity=".9"/><rect x="4" y="12" width="18" height="4" rx="2" fill="currentColor" opacity=".6"/><rect x="4" y="6" width="12" height="4" rx="2" fill="currentColor" opacity=".35"/></svg>
+        </div>
+        <div>
+          <div class="footer-name">Road Surface Classification</div>
+          <div class="footer-sub">GLCM + Random Forest · Kelompok 3</div>
+        </div>
+      </div>
+      <div class="footer-info">
+        <span>Ilmu Komputer</span>
+        <span>Universitas Pakuan</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
